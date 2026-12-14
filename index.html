@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="light">
+    <meta name="theme-color" content="#ffffff">
+    <title>Moeezland Legislation Portal</title>
+
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <!-- Loading Screen -->
+    <div id="loadingScreen" role="status" aria-live="polite">
+        <div class="loader-content">
+            <img src="assets/logo.png" alt="Government of Moeezland" class="loader-logo">
+            <div class="spinner" aria-hidden="true"></div>
+            <h2>Government of Moeezland</h2>
+            <p id="loadingText">Preparing your experience...</p>
+            <p class="loader-message">Great things take time. Thank you for your patience.</p>
+        </div>
+    </div>
+
+    <!-- Universal Government Header -->
+    <div id="site-header"></div>
+
+    <main class="legislation-portal">
+        <section class="legislation-portal__content" aria-labelledby="portal-title">
+            <p class="legislation-portal__eyebrow">GOVERNMENT OF MOEEZLAND</p>
+            <h1 id="portal-title">Moeezland Legislation Portal</h1>
+            <p class="legislation-portal__description">
+                Access the official legislation binder of Moeezland to browse and consult our laws, decrees, regulations, and other legal documents.
+            </p>
+            <a
+                class="legislation-portal__button"
+                href="https://drive.google.com/drive/folders/14A3EizsBlsWVrpCiH79sVN98Kc0_3anK?usp=drive_link"
+                target="_blank"
+                rel="noopener noreferrer"
+            >
+                Visit the Legislation Binder
+                <span aria-hidden="true">&rarr;</span>
+            </a>
+        </section>
+    </main>
+
+    <!-- Universal Government Footer -->
+    <div id="site-footer"></div>
+
+    <script src="js/header.js"></script>
+    <script src="js/footer.js"></script>
+
+    <!-- Loading Screen Controller -->
+    <script>
+    (() => {
+        const loadingScreen = document.getElementById("loadingScreen");
+        if (!loadingScreen) return;
+
+        const startedAt = Date.now();
+        const minimumDisplayTime = 700;
+        const stableDOMTime = 1800;
+        const maximumDisplayTime = 12000;
+
+        let pageLoaded = document.readyState === "complete";
+        let lastDOMChange = Date.now();
+        let dismissed = false;
+
+        const observer = new MutationObserver(() => {
+            lastDOMChange = Date.now();
+        });
+
+        observer.observe(document.body, {
+            childList: true,
+            subtree: true,
+            characterData: true
+        });
+
+        function hideLoadingScreen() {
+            if (dismissed) return;
+            dismissed = true;
+            observer.disconnect();
+
+            loadingScreen.classList.add("loading-screen-hidden");
+
+            window.setTimeout(() => {
+                loadingScreen.remove();
+            }, 350);
+        }
+
+        function checkIfReady() {
+            if (dismissed || !pageLoaded) return;
+
+            const elapsed = Date.now() - startedAt;
+            const domHasSettled = Date.now() - lastDOMChange >= stableDOMTime;
+
+            if (
+                (elapsed >= minimumDisplayTime && domHasSettled) ||
+                elapsed >= maximumDisplayTime
+            ) {
+                hideLoadingScreen();
+                return;
+            }
+
+            window.setTimeout(checkIfReady, 200);
+        }
+
+        if (!pageLoaded) {
+            window.addEventListener("load", () => {
+                pageLoaded = true;
+                lastDOMChange = Date.now();
+                checkIfReady();
+            }, { once: true });
+        } else {
+            checkIfReady();
+        }
+    })();
+    </script>
+
+</body>
+</html>
