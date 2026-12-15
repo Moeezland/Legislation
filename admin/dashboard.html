@@ -1,0 +1,898 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="only light">
+    <meta name="theme-color" content="#315f45">
+    <title>Legislation Admin Dashboard | Government of Moeezland</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            color-scheme: only light;
+            --accent: #315f45;
+            --accent-dark: #244a35;
+            --accent-soft: #e8f0eb;
+            --page-bg: #f4f6f5;
+            --text: #222b25;
+            --muted: #68736c;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        html, body { min-height: 100%; }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            font-family: 'Inter', sans-serif;
+            background: var(--page-bg);
+            color: var(--text);
+        }
+
+        /* Official government banner */
+        .gov-banner {
+            width: 100%;
+            background: #f1f1f1;
+            border-bottom: 1px solid #ccc;
+            color: #1b1b1b;
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+            font-size: .9rem;
+            line-height: 1.5;
+        }
+
+        .gov-banner__container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: .25rem 1rem;
+        }
+
+        .gov-banner__header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: .5rem;
+        }
+
+        .gov-banner__icon img { width: 28px; height: 28px; }
+        .gov-banner__icon { font-size: 1.4rem; line-height: 1; }
+        .gov-banner__text { font-weight: 500; margin-right: auto; }
+
+        .gov-banner__toggle {
+            display: inline-flex;
+            align-items: center;
+            gap: .3rem;
+            padding: .2rem 0;
+            border: 0;
+            border-bottom: 2px solid transparent;
+            background: none;
+            color: var(--accent);
+            font-size: .9rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .gov-banner__toggle:hover { border-bottom-color: currentColor; }
+        .gov-banner__toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+        .gov-banner__toggle-icon { width: 1rem; height: 1rem; transition: transform .2s ease; }
+        .gov-banner__toggle[aria-expanded="true"] .gov-banner__toggle-icon { transform: rotate(180deg); }
+
+        .gov-banner__panel {
+            max-height: 0;
+            overflow: hidden;
+            padding: 0 1rem;
+            margin-top: 0;
+            border: 1px solid transparent;
+            border-radius: 4px;
+            background: #fff;
+            opacity: 0;
+            transform: translateY(-8px);
+            pointer-events: none;
+            transition: opacity .2s ease, transform .2s ease, max-height .25s ease, padding .25s ease, margin .25s ease;
+        }
+
+        .gov-banner__panel.open {
+            max-height: 500px;
+            padding: .75rem 1rem;
+            margin-top: .75rem;
+            border-color: #ccc;
+            opacity: 1;
+            transform: translateY(0);
+            pointer-events: auto;
+        }
+
+        .gov-banner__panel-content { display: flex; flex-direction: column; gap: 1rem; }
+        .gov-banner__panel-item { flex: 1; display: flex; flex-direction: column; gap: .25rem; }
+        .gov-banner__panel-item strong { color: #1e1e1e; }
+        .gov-banner__panel-item span { color: #3d3d3d; }
+
+        /* Universal government header — same layout and sizing */
+        header {
+            height: 70px;
+            background: var(--accent);
+            display: flex;
+            align-items: center;
+        }
+
+        .header-content {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            padding: 0 24px;
+        }
+
+        .logo {
+            width: 48px;
+            height: 48px;
+            object-fit: contain;
+            margin-right: 16px;
+        }
+
+        header h1 { color: #fff; font-size: 28px; font-weight: 500; }
+        .mobile-title { display: none; }
+
+        .header-tools {
+            display: flex;
+            align-items: center;
+            margin-left: auto;
+            min-width: 0;
+        }
+
+        .header-nav {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+            margin-left: 0;
+            margin-right: 16px;
+            flex-wrap: nowrap;
+        }
+
+        .header-nav a {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            color: #fff;
+            text-decoration: none;
+            font-size: 15px;
+            font-weight: 500;
+            transition: color .2s ease;
+        }
+
+        .header-nav a:hover { color: #dcebe1; }
+        .header-nav svg { flex-shrink: 0; }
+
+        .header-search {
+            display: flex;
+            align-items: center;
+            height: 38px;
+            margin-left: 0;
+            background: #fff;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .header-search input {
+            width: 190px;
+            height: 100%;
+            padding: 0 12px;
+            border: 0;
+            outline: 0;
+            background: #fff;
+            color: #222;
+            font-size: 14px;
+        }
+
+        .header-search button {
+            height: 100%;
+            padding: 0 12px;
+            border: 0;
+            background: #e4eee7;
+            color: var(--accent);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .mobile-menu-toggle {
+            display: none;
+            width: 40px;
+            height: 40px;
+            margin-left: auto;
+            align-items: center;
+            justify-content: center;
+            border: 0;
+            border-radius: 4px;
+            background: #e4eee7;
+            color: var(--accent);
+            cursor: pointer;
+        }
+
+        /* Login page */
+        main {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 56px 20px;
+        }
+
+        .login-card {
+            width: 100%;
+            max-width: 430px;
+            padding: 38px 36px 34px;
+            background: #fff;
+            border: 1px solid #e2e8e3;
+            border-top: 4px solid var(--accent);
+            border-radius: 8px;
+            box-shadow: 0 10px 30px rgba(25, 48, 34, .07);
+        }
+
+        .login-eyebrow {
+            margin-bottom: 10px;
+            color: var(--accent);
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1.8px;
+            text-transform: uppercase;
+        }
+
+        .login-card h2 {
+            margin-bottom: 9px;
+            color: #20372a;
+            font-size: 26px;
+            font-weight: 650;
+        }
+
+        .login-description {
+            margin-bottom: 28px;
+            color: var(--muted);
+            font-size: 14px;
+            line-height: 1.65;
+        }
+
+        .form-group { margin-bottom: 19px; }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #34443a;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .form-group input {
+            width: 100%;
+            height: 46px;
+            padding: 0 13px;
+            border: 1px solid #d5ded7;
+            border-radius: 5px;
+            outline: none;
+            background: #fff;
+            color: #202820;
+            font: inherit;
+            font-size: 14px;
+            transition: border-color .2s, box-shadow .2s;
+        }
+
+        .form-group input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(49, 95, 69, .12);
+        }
+
+        .login-button {
+            width: 100%;
+            height: 46px;
+            margin-top: 7px;
+            border: 0;
+            border-radius: 5px;
+            background: var(--accent);
+            color: #fff;
+            font: inherit;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background .2s ease;
+        }
+
+        .login-button:hover { background: var(--accent-dark); }
+
+        .login-footer {
+            margin-top: 24px;
+            padding-top: 17px;
+            border-top: 1px solid #edf0ed;
+            color: #89928c;
+            font-size: 11px;
+            line-height: 1.6;
+            text-align: center;
+        }
+
+        @media (min-width: 640px) {
+            .gov-banner__panel-content { flex-direction: row; gap: 2rem; }
+        }
+
+        @media (max-width: 768px) {
+            .header-content { padding: 0 16px; }
+            .logo { width: 36px; height: 36px; margin-right: 12px; }
+            header h1 { font-size: 22px; }
+            .header-affiliation { margin-left: 12px; gap: 8px; }
+            .header-affiliation__frame { width: 36px; height: 36px; }
+        }
+
+        @media (max-width: 600px) {
+            header { height: 64px; position: relative; z-index: 1001; }
+            .header-content { height: 100%; position: relative; padding: 0 12px; }
+            .logo { width: 32px; height: 32px; }
+            header h1 { font-size: 18px; }
+            .desktop-title { display: none; }
+            .mobile-title { display: inline; }
+            .header-affiliation { display: none; }
+            .header-tools { display: none; }
+            .header-tools.mobile-open {
+                display: flex;
+                position: absolute;
+                top: 100%;
+                left: 0;
+                right: 0;
+                width: 100%;
+                margin: 0;
+                padding: 8px 16px 14px;
+                flex-direction: column;
+                align-items: stretch;
+                gap: 10px;
+                background: #fff;
+                box-shadow: 0 3px 8px rgba(0,0,0,.12);
+                z-index: 1000;
+            }
+            .header-tools .header-nav {
+                display: flex;
+                width: 100%;
+                margin: 0;
+                padding: 0;
+                flex-direction: column;
+                align-items: stretch;
+                gap: 0;
+            }
+            .header-tools .header-nav a {
+                width: 100%;
+                padding: 12px 4px;
+                color: var(--accent);
+                border-bottom: 1px solid #eee;
+                font-size: 15px;
+            }
+            .header-tools .header-search {
+                display: flex;
+                width: 100%;
+                height: 42px;
+                margin: 0;
+                border: 1px solid #ccc;
+            }
+            .header-tools .header-search input { flex: 1; width: 0; min-width: 0; }
+            .header-tools .header-search button { flex: 0 0 44px; width: 44px; }
+            .mobile-menu-toggle { display: flex; flex: 0 0 40px; }
+            .gov-banner__header { flex-wrap: nowrap; justify-content: space-between; }
+            .gov-banner__text { width: auto; text-align: left; font-size: .8rem; }
+            .gov-banner__icon { margin-left: auto; margin-right: auto; }
+            .gov-banner__toggle { margin-left: auto; margin-right: auto; font-size: .8rem; }
+        }
+
+        @media (max-width: 480px) {
+            .login-card { padding: 30px 24px 27px; }
+            .login-card h2 { font-size: 23px; }
+            main { padding: 38px 16px; }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="gov-banner" role="region" aria-label="Official government website banner">
+        <div class="gov-banner__container">
+            <div class="gov-banner__header">
+                <span class="gov-banner__icon">
+                    <img src="flag.svg" alt="Official Moeezland Flag" width="37" height="37" aria-hidden="true">
+                </span>
+                <span class="gov-banner__text">An official website of the Moeezland</span>
+                <button class="gov-banner__toggle" type="button" aria-expanded="false" aria-controls="gov-banner-panel">
+                    Here's how you know
+                    <svg class="gov-banner__toggle-icon" viewBox="0 0 10 10" aria-hidden="true">
+                        <polygon points="0,3 5,8 10,3" fill="currentColor" />
+                    </svg>
+                </button>
+            </div>
+            <div id="gov-banner-panel" class="gov-banner__panel">
+                <div class="gov-banner__panel-content">
+                    <div class="gov-banner__panel-item">
+                        <strong>Official websites use .moeezland.com</strong>
+                        <span>A .moeezland.com domain belongs to an official government organization in the Constitutional Emirate of Moeezland.</span>
+                    </div>
+                    <div class="gov-banner__panel-item">
+                        <strong>Secure .moeezland.com websites use HTTPS</strong>
+                        <span>A lock (🔒) or https:// means you've safely connected to the .moeezland.com website.</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <header>
+        <div class="header-content">
+            <img src="assets/images/logo.png" class="logo" alt="Government of Moeezland logo">
+            <h1>
+                <span class="desktop-title">e-Legislation Admin</span>
+                <span class="mobile-title">e-Legislation Admin</span>
+            </h1>
+        </div>
+    </header>
+
+    <main>
+        <section class="dashboard-card" aria-labelledby="dashboard-title">
+            <div class="dashboard-heading">
+                <div>
+                    <p class="login-eyebrow">Government of Moeezland</p>
+                    <h2 id="dashboard-title">Legislation Administration</h2>
+                    <p class="login-description">Register an official legislation record in the public verification database.</p>
+                </div>
+                <button id="signOutButton" class="signout-button" type="button">Sign out</button>
+            </div>
+
+            <form id="legislationForm">
+                <div class="form-group">
+                    <label for="documentId">Document ID <span class="required">*</span></label>
+                    <input id="documentId" name="documentId" type="text"
+                           placeholder="e.g. JARIDA001804122026"
+                           autocomplete="off" autocapitalize="characters"
+                           spellcheck="false" maxlength="150" required>
+                    <small>This becomes the Firestore document ID.</small>
+                </div>
+
+                <div class="form-group">
+                    <label for="emiriDecree">Emiri decree <span class="optional">(optional)</span></label>
+                    <input id="emiriDecree" name="emiriDecree" type="text"
+                           placeholder="e.g. E.D.0001/04/12/2026"
+                           autocomplete="off" maxlength="300">
+                </div>
+
+                <div class="form-group">
+                    <label for="gazette">Gazette <span class="required">*</span></label>
+                    <input id="gazette" name="gazette" type="text"
+                           placeholder="e.g. JARIDA.0018/04/12/2026"
+                           autocomplete="off" maxlength="300" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="enforced">Enforced</label>
+                    <select id="enforced" name="enforced" required>
+                        <option value="true" selected>True</option>
+                        <option value="false">False</option>
+                    </select>
+                </div>
+
+                <button class="submit-button" id="submitButton" type="submit">Save legislation record</button>
+                <p id="formMessage" role="status" aria-live="polite" class="form-message" hidden></p>
+            </form>
+
+            <section id="successPanel" class="success-panel" hidden aria-live="polite">
+                <h3>Record successfully saved</h3>
+                <p>Your legislation record has been stored in Firestore.</p>
+                <label for="verificationLink">Public verification link</label>
+                <div class="link-row">
+                    <input id="verificationLink" type="text" readonly>
+                    <button id="copyLinkButton" type="button" class="copy-button">Copy link</button>
+                </div>
+                <p class="qr-note">A QR code can be generated from this link once the public verification page is ready.</p>
+            </section>
+
+            <p class="dashboard-footer">Authorised personnel only · Legislation Administration</p>
+        </section>
+    </main>
+
+    <style>
+        main {
+            flex: 1;
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+            padding: 48px 20px;
+        }
+
+        .dashboard-card {
+            width: 100%;
+            max-width: 720px;
+            padding: 34px 36px;
+            background: #fff;
+            border: 1px solid #e2e8e3;
+            border-top: 4px solid var(--accent);
+            border-radius: 8px;
+            box-shadow: 0 10px 30px rgba(25, 48, 34, .07);
+        }
+
+        .dashboard-heading {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 18px;
+            margin-bottom: 25px;
+        }
+
+        .dashboard-card h2 {
+            margin-bottom: 9px;
+            color: #20372a;
+            font-size: 25px;
+            font-weight: 650;
+        }
+
+        .dashboard-card .login-description {
+            margin-bottom: 0;
+            color: var(--muted);
+            font-size: 14px;
+            line-height: 1.65;
+        }
+
+        .dashboard-card .form-group { margin-bottom: 19px; }
+
+        .dashboard-card .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #34443a;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .dashboard-card .form-group input,
+        .dashboard-card .form-group select {
+            width: 100%;
+            height: 46px;
+            padding: 0 13px;
+            border: 1px solid #d5ded7;
+            border-radius: 5px;
+            outline: none;
+            background: #fff;
+            color: #202820;
+            font: inherit;
+            font-size: 14px;
+        }
+
+        .dashboard-card .form-group input:focus,
+        .dashboard-card .form-group select:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(49, 95, 69, .12);
+        }
+
+        .dashboard-card .form-group small {
+            display: block;
+            margin-top: 6px;
+            color: #7b857e;
+            font-size: 11px;
+        }
+
+        .required { color: #b42318; }
+        .optional { color: #7b857e; font-weight: 400; }
+
+        .submit-button, .signout-button, .copy-button {
+            border: 0;
+            border-radius: 5px;
+            font: inherit;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .submit-button {
+            width: 100%;
+            height: 47px;
+            margin-top: 5px;
+            background: var(--accent);
+            color: #fff;
+            font-size: 14px;
+        }
+
+        .submit-button:hover { background: var(--accent-dark); }
+        .submit-button:disabled { opacity: .65; cursor: wait; }
+
+        .signout-button {
+            flex: 0 0 auto;
+            padding: 10px 14px;
+            background: #edf2ee;
+            color: var(--accent-dark);
+            font-size: 12px;
+        }
+
+        .form-message {
+            margin-top: 14px;
+            font-size: 13px;
+            line-height: 1.55;
+        }
+
+        .success-panel {
+            margin-top: 22px;
+            padding: 20px;
+            border: 1px solid #cbded0;
+            border-radius: 6px;
+            background: #f5faf6;
+        }
+
+        .success-panel h3 {
+            margin-bottom: 6px;
+            color: #245337;
+            font-size: 17px;
+        }
+
+        .success-panel p {
+            margin-bottom: 14px;
+            color: #58675d;
+            font-size: 13px;
+            line-height: 1.55;
+        }
+
+        .success-panel label {
+            display: block;
+            margin-bottom: 7px;
+            color: #34443a;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .link-row { display: flex; gap: 8px; }
+        .link-row input {
+            min-width: 0;
+            flex: 1;
+            height: 42px;
+            padding: 0 10px;
+            border: 1px solid #cbd8ce;
+            border-radius: 4px;
+            background: #fff;
+            color: #244a35;
+            font: inherit;
+            font-size: 12px;
+        }
+
+        .copy-button {
+            padding: 0 14px;
+            background: var(--accent);
+            color: #fff;
+            font-size: 12px;
+        }
+
+        .success-panel .qr-note {
+            margin: 12px 0 0;
+            font-size: 11px;
+        }
+
+        .dashboard-footer {
+            margin-top: 25px;
+            padding-top: 16px;
+            border-top: 1px solid #edf0ed;
+            color: #89928c;
+            font-size: 11px;
+            text-align: center;
+        }
+
+        .auth-loading {
+            width: 100%;
+            max-width: 520px;
+            padding: 40px 24px;
+            text-align: center;
+            color: #53645a;
+        }
+
+        @media (max-width: 560px) {
+            main { padding: 28px 14px; }
+            .dashboard-card { padding: 27px 21px; }
+            .dashboard-heading { flex-direction: column; }
+            .signout-button { align-self: flex-end; }
+            .link-row { flex-direction: column; }
+            .copy-button { min-height: 40px; }
+        }
+    </style>
+
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+    <script>
+        // Official government banner disclosure (header retained from supplied login.html)
+        const bannerToggle = document.querySelector('.gov-banner__toggle');
+        const bannerPanel = document.getElementById('gov-banner-panel');
+
+        bannerToggle.addEventListener('click', () => {
+            const expanded = bannerToggle.getAttribute('aria-expanded') === 'true';
+            bannerToggle.setAttribute('aria-expanded', String(!expanded));
+            bannerPanel.classList.toggle('open', !expanded);
+        });
+
+        // Firebase project configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyCB8M1uMShs_zPZ50qHxuGYlWYJJt8n6Yw",
+            authDomain: "legislation-ba06a.firebaseapp.com",
+            projectId: "legislation-ba06a",
+            storageBucket: "legislation-ba06a.firebasestorage.app",
+            messagingSenderId: "96739996336",
+            appId: "1:96739996336:web:f9821273536aa7a1168175",
+            measurementId: "G-WQZNNSCMMN"
+        };
+
+        if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+        const db = firebase.firestore();
+
+        const form = document.getElementById('legislationForm');
+        const submitButton = document.getElementById('submitButton');
+        const formMessage = document.getElementById('formMessage');
+        const successPanel = document.getElementById('successPanel');
+        const signOutButton = document.getElementById('signOutButton');
+        const verificationLink = document.getElementById('verificationLink');
+        const copyLinkButton = document.getElementById('copyLinkButton');
+
+        let verifiedAdmin = false;
+
+        // Require a one-time handoff from a successful login on every dashboard load.
+        // This is an extra navigation guard; Firebase Auth and Firestore Rules remain
+        // the actual security boundary.
+        const hasLoginHandoff = sessionStorage.getItem('legislationAdminDashboardEntry') === '1';
+        sessionStorage.removeItem('legislationAdminDashboardEntry');
+        if (!hasLoginHandoff) {
+            window.location.replace('login.html');
+        }
+
+        function showFormMessage(message, isError = true) {
+            formMessage.textContent = message;
+            formMessage.hidden = false;
+            formMessage.style.color = isError ? '#b42318' : '#245337';
+        }
+
+        function normaliseDocumentId(value) {
+            return value.trim();
+        }
+
+        // Never render the form as usable until Firebase confirms an active admin.
+        form.hidden = true;
+        signOutButton.disabled = true;
+        document.querySelector('.dashboard-card').insertAdjacentHTML(
+            'afterbegin',
+            '<p id="authStatus" class="auth-loading">Verifying administrator access…</p>'
+        );
+        const authStatus = document.getElementById('authStatus');
+
+        if (hasLoginHandoff) auth.onAuthStateChanged(async (user) => {
+            verifiedAdmin = false;
+            form.hidden = true;
+            signOutButton.disabled = true;
+
+            if (!user) {
+                window.location.replace('login.html');
+                return;
+            }
+
+            try {
+                // Refresh the ID token before checking the administrator record.
+                await user.getIdToken(true);
+                const adminSnapshot = await db.collection('admins').doc(user.uid).get();
+                const admin = adminSnapshot.exists ? adminSnapshot.data() : null;
+
+                if (!admin || admin.role !== 'admin' || admin.active !== true) {
+                    await auth.signOut();
+                    window.location.replace('login.html');
+                    return;
+                }
+
+                verifiedAdmin = true;
+                authStatus.remove();
+                form.hidden = false;
+                signOutButton.disabled = false;
+            } catch (error) {
+                console.error('Admin verification failed:', error);
+                authStatus.textContent = 'Unable to verify administrator access. Please sign in again.';
+                await auth.signOut();
+                window.location.replace('login.html');
+            }
+        });
+
+        signOutButton.addEventListener('click', async () => {
+            signOutButton.disabled = true;
+            await auth.signOut();
+            window.location.replace('login.html');
+        });
+
+        form.addEventListener('submit', async (event) => {
+            event.preventDefault();
+            if (!verifiedAdmin || !auth.currentUser) {
+                window.location.replace('login.html');
+                return;
+            }
+
+            const documentId = normaliseDocumentId(document.getElementById('documentId').value);
+            const emiriDecree = document.getElementById('emiriDecree').value.trim();
+            const gazette = document.getElementById('gazette').value.trim();
+            const enforced = document.getElementById('enforced').value === 'true';
+
+            if (!documentId || !gazette) {
+                showFormMessage('Document ID and Gazette are required.');
+                return;
+            }
+
+            if (documentId.includes('/')) {
+                showFormMessage('Document ID cannot contain a slash (/).');
+                return;
+            }
+
+            const record = {
+                Enforced: enforced,
+                Gazette: gazette
+            };
+
+            // The field is deliberately named "Emiri decree" with a space.
+            if (emiriDecree) record['Emiri decree'] = emiriDecree;
+
+            submitButton.disabled = true;
+            submitButton.textContent = 'Saving record…';
+            formMessage.hidden = true;
+            successPanel.hidden = true;
+
+            try {
+                // Re-check the current admin document immediately before writing.
+                const currentUser = auth.currentUser;
+                if (!currentUser) throw new Error('AUTH_REQUIRED');
+                await currentUser.getIdToken(true);
+
+                const adminCheck = await db.collection('admins').doc(currentUser.uid).get();
+                const adminData = adminCheck.exists ? adminCheck.data() : null;
+                if (!adminData || adminData.role !== 'admin' || adminData.active !== true) {
+                    await auth.signOut();
+                    window.location.replace('login.html');
+                    return;
+                }
+
+                const recordRef = db.collection('verification').doc(documentId);
+
+                // Transaction + create-only rules prevent accidentally overwriting an existing ID.
+                await db.runTransaction(async (transaction) => {
+                    const existing = await transaction.get(recordRef);
+                    if (existing.exists) {
+                        const duplicateError = new Error('DUPLICATE_DOCUMENT_ID');
+                        duplicateError.code = 'DUPLICATE_DOCUMENT_ID';
+                        throw duplicateError;
+                    }
+                    transaction.set(recordRef, record);
+                });
+
+                const publicUrl = 'https://legislation.moeezland.com/verifier/verify.html?id='
+                    + encodeURIComponent(documentId);
+
+                verificationLink.value = publicUrl;
+                successPanel.hidden = false;
+                showFormMessage('Firestore confirmed that the record was saved successfully.', false);
+                form.reset();
+                document.getElementById('enforced').value = 'true';
+            } catch (error) {
+                console.error('Legislation upload failed:', error);
+                if (error.code === 'DUPLICATE_DOCUMENT_ID' || error.message === 'DUPLICATE_DOCUMENT_ID') {
+                    showFormMessage('That Document ID already exists. No existing record was overwritten.');
+                } else if (error.code === 'permission-denied') {
+                    showFormMessage('Firestore denied this write. Please check the administrator security rules.');
+                } else if (error.message === 'AUTH_REQUIRED') {
+                    showFormMessage('Your login session has expired. Please sign in again.');
+                    await auth.signOut();
+                    window.location.replace('login.html');
+                } else {
+                    showFormMessage('The record could not be saved. Please check your connection and try again.');
+                }
+            } finally {
+                submitButton.disabled = false;
+                submitButton.textContent = 'Save legislation record';
+            }
+        });
+
+        copyLinkButton.addEventListener('click', async () => {
+            try {
+                await navigator.clipboard.writeText(verificationLink.value);
+                copyLinkButton.textContent = 'Copied!';
+                setTimeout(() => { copyLinkButton.textContent = 'Copy link'; }, 1800);
+            } catch (error) {
+                verificationLink.select();
+                document.execCommand('copy');
+                copyLinkButton.textContent = 'Copied!';
+            }
+        });
+    </script>
+</body>
+</html>
