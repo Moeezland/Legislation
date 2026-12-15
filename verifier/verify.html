@@ -677,6 +677,18 @@
     <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
     <script>
+        // Expand/collapse the official government information banner.
+        const govBannerToggle = document.querySelector('.gov-banner__toggle');
+        const govBannerPanel = document.getElementById('gov-banner-panel');
+
+        if (govBannerToggle && govBannerPanel) {
+            govBannerToggle.addEventListener('click', () => {
+                const isExpanded = govBannerToggle.getAttribute('aria-expanded') === 'true';
+                govBannerToggle.setAttribute('aria-expanded', String(!isExpanded));
+                govBannerPanel.classList.toggle('open', !isExpanded);
+            });
+        }
+
         const firebaseConfig = {
             apiKey: "AIzaSyCB8M1uMShs_zPZ50qHxuGYlWYJJt8n6Yw",
             authDomain: "legislation-ba06a.firebaseapp.com",
